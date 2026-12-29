@@ -11,11 +11,9 @@ GREY='\033[90m'
 RESET='\033[0m'
 
 echo -e "${RED}${BOLD}"
-echo "   _____ _________    ____  ______________  __  ____________ "
-echo "  / ___// ____/   |  / __ \/ ____/  _/ __ \/ / / / ____/ __ \\"
-echo "  \__ \/ /   / /| | / /_/ / /    / // /_/ / /_/ / __/ / /_/ /"
-echo " ___/ / /___/ ___ |/ _, _/ /____/ // ____/ __  / /___/ _, _/ "
-echo "/____/\____/_/  |_/_/ |_|\____/___/_/   /_/ /_/_____/_/ |_|  "
+echo "╦ ╦  ╦  ╔═╗ ╔╦╗ ╔═╗  ╦  ╔═╗ ╦ ╦ ╔═╗ ╦═╗"
+echo "╚╦╝  ║  ║ ║ ║║║ ║    ║  ╠═╝ ╠═╣ ╠═╣ ╠╦╝"
+echo " ╩   ╩  ╚═╝ ╩ ╩ ╚═╝  ╩  ╩   ╩ ╩ ╚═╝ ╩╚═"
 echo -e "${RESET}"
 echo -e "${GREY}VIOMCIPHER installer${RESET}"
 echo
@@ -29,6 +27,7 @@ fi
 echo -e "${GREY}[+] python3 found: $(python3 --version)${RESET}"
 
 # 2. pick install location
+SUDO=""
 if [[ "${1:-}" == "--user" ]]; then
     DEST="${HOME}/.local/bin"
     mkdir -p "$DEST"
