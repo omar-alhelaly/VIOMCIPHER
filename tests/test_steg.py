@@ -1,4 +1,4 @@
-"""SCARCIPHER steganography tests - official vectors + carrier round trips."""
+"""VIOMCIPHER steganography tests - official vectors + carrier round trips."""
 import os
 import shutil
 import struct
@@ -352,7 +352,7 @@ class TestCLI(unittest.TestCase):
 
     def _run(self, *args):
         return subprocess.run(
-            [sys.executable, os.path.join(self.root, "scarcipher.py")]
+            [sys.executable, os.path.join(self.root, "viomcipher.py")]
             + list(args) + ["--no-color"],
             capture_output=True, text=True, cwd=self.root)
 

@@ -1,4 +1,4 @@
-"""SCARCIPHER - tests for the step-by-step trace (--explain / --explain-code).
+"""VIOMCIPHER - tests for the step-by-step trace (--explain / --explain-code).
 
 The trace has to come from the real run: every stage must record the value
 that actually went in and came out, and the last value must be the result the
@@ -11,7 +11,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
-import scarcipher as sc  # noqa: E402
+import viomcipher as sc  # noqa: E402
 
 K128 = "000102030405060708090a0b0c0d0e0f"
 K192 = "000102030405060708090a0b0c0d0e0f1011121314151617"
@@ -22,7 +22,7 @@ IV8 = "0001020304050607"
 
 
 def run(*a, **kw):
-    return subprocess.run([sys.executable, os.path.join(HERE, "scarcipher.py"), *a],
+    return subprocess.run([sys.executable, os.path.join(HERE, "viomcipher.py"), *a],
                           capture_output=True, text=True, **kw)
 
 

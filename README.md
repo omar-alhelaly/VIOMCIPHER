@@ -1,4 +1,4 @@
-# SCARCIPHER
+# VIOMCIPHER
 
 ```
    _____ _________    ____  ______________  __  ____________
@@ -16,7 +16,7 @@ from scratch and verified against the official FIPS / NIST / RFC vectors.
 
 > **Warning:** Caesar, Playfair and Hill are historical ciphers, DES is
 > broken (56-bit key) and ECB mode leaks patterns, and a fast hash is the
-> wrong tool for a password. SCARCIPHER
+> wrong tool for a password. VIOMCIPHER
 > exists to *learn* how this all works. Protect real data with AES in CBC
 > mode at minimum, and for production systems use a vetted AEAD library.
 
@@ -25,10 +25,10 @@ from scratch and verified against the official FIPS / NIST / RFC vectors.
 - **Seven ciphers**: Caesar, Playfair, Hill, DES, 3DES (2-key and 3-key EDE), AES (128/192/256) and RSA
 - **Five hashes**: SHA-256, SHA-512, SHA3-256, BLAKE2b and HMAC-SHA256
 - **RSA the whole way**: key generation, PKCS#1 v1.5 and OAEP-SHA256 encryption, and PKCS#1 v1.5 signatures over SHA-256
-- **Hash audit**: after any hash, the tool explains how that hash leaks, how it is cracked and looked up in rainbow tables, and the fix. `scarcipher audit <digest>` proves it with a local rainbow-table lookup
+- **Hash audit**: after any hash, the tool explains how that hash leaks, how it is cracked and looked up in rainbow tables, and the fix. `viomcipher audit <digest>` proves it with a local rainbow-table lookup
 - **Interactive wizard**: asks what you want to do (encrypt, decrypt, hash), then the algorithm, then exactly the inputs that job needs
 - **Full flags mode**: everything scriptable, `--json` output, stdin and file input
-- **From scratch**: AES S-boxes computed in GF(2^8), SHA constants derived from the square and cube roots of the primes, Keccak-f[1600], BLAKE2b, Miller-Rabin primes and CRT RSA. All checked against the official vectors (`scarcipher test`)
+- **From scratch**: AES S-boxes computed in GF(2^8), SHA constants derived from the square and cube roots of the primes, Keccak-f[1600], BLAKE2b, Miller-Rabin primes and CRT RSA. All checked against the official vectors (`viomcipher test`)
 - **Block modes**: ECB and CBC, with random IV generation for CBC encryption
 - **Padding**: PKCS#7, zeros, or none
 - **Flexible encodings**: keys and data as text, hex or base64
@@ -39,8 +39,8 @@ from scratch and verified against the official FIPS / NIST / RFC vectors.
 ## Install on Kali Linux
 
 ```bash
-git clone https://github.com/omar-alhelaly/SCARCIPHER.git
-cd SCARCIPHER
+git clone https://github.com/omar-alhelaly/VIOMCIPHER.git
+cd VIOMCIPHER
 chmod +x install.sh
 ./install.sh
 ```
@@ -56,7 +56,7 @@ Per-user install without sudo:
 Interactive (default, no arguments):
 
 ```bash
-scarcipher
+viomcipher
 ```
 
 The wizard asks:
@@ -75,41 +75,41 @@ The wizard asks:
 Scripted examples:
 
 ```bash
-scarcipher encrypt --algo caesar --shift 3 "HELLO"
-scarcipher decrypt --algo playfair --keyword MONARCHY "GATLMZCLRQXA"
-scarcipher encrypt --algo hill --matrix "6,24,1;13,16,10;20,17,15" "ACT"
+viomcipher encrypt --algo caesar --shift 3 "HELLO"
+viomcipher decrypt --algo playfair --keyword MONARCHY "GATLMZCLRQXA"
+viomcipher encrypt --algo hill --matrix "6,24,1;13,16,10;20,17,15" "ACT"
 
-scarcipher encrypt --algo des --key 133457799bbcdff1 --mode ecb "top secret"
-scarcipher encrypt --algo aes --key 000102030405060708090a0b0c0d0e0f \
+viomcipher encrypt --algo des --key 133457799bbcdff1 --mode ecb "top secret"
+viomcipher encrypt --algo aes --key 000102030405060708090a0b0c0d0e0f \
     --mode cbc --out-format base64 "meet me at midnight"
-scarcipher decrypt --algo aes --key 000102030405060708090a0b0c0d0e0f \
+viomcipher decrypt --algo aes --key 000102030405060708090a0b0c0d0e0f \
     --mode cbc --iv <iv-printed-by-encrypt> --in-format base64 "<blob>"
 
-scarcipher rsa-keygen --bits 2048 -o key.json
-scarcipher encrypt --algo rsa --key-file key.json --out-format base64 \
+viomcipher rsa-keygen --bits 2048 -o key.json
+viomcipher encrypt --algo rsa --key-file key.json --out-format base64 \
     "meet me at midnight"
-scarcipher decrypt --algo rsa --key-file key.json --in-format base64 "<ct>"
-scarcipher sign   --key-file key.json "release v1.2.0"
-scarcipher verify --key-file key.json --sig <signature> "release v1.2.0"
+viomcipher decrypt --algo rsa --key-file key.json --in-format base64 "<ct>"
+viomcipher sign   --key-file key.json "release v1.2.0"
+viomcipher verify --key-file key.json --sig <signature> "release v1.2.0"
 
-scarcipher hash --algo sha256 "hello"
-scarcipher hash --algo sha256 --random-salt --explain "hunter2"
-scarcipher hash --algo sha256 --audit "hunter2"
-scarcipher audit 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
+viomcipher hash --algo sha256 "hello"
+viomcipher hash --algo sha256 --random-salt --explain "hunter2"
+viomcipher hash --algo sha256 --audit "hunter2"
+viomcipher audit 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
 
-scarcipher steg embed -i photo.png -c payload.py -o photo-steg.png -k 'S3cr3t!'
-scarcipher steg extract -i photo-steg.png -k 'S3cr3t!' -o recovered.py
+viomcipher steg embed -i photo.png -c payload.py -o photo-steg.png -k 'S3cr3t!'
+viomcipher steg extract -i photo-steg.png -k 'S3cr3t!' -o recovered.py
 
-scarcipher list     # what each algorithm needs
-scarcipher test     # known-answer tests vs official vectors
+viomcipher list     # what each algorithm needs
+viomcipher test     # known-answer tests vs official vectors
 ```
 
 ## RSA
 
 ```bash
-scarcipher rsa-keygen --bits 2048 -o key.json     # mode 600, prints the public half
-scarcipher encrypt --algo rsa --key-file key.json --out-format base64 "secret"
-scarcipher decrypt --algo rsa --key-file key.json --in-format base64 "<ct>"
+viomcipher rsa-keygen --bits 2048 -o key.json     # mode 600, prints the public half
+viomcipher encrypt --algo rsa --key-file key.json --out-format base64 "secret"
+viomcipher decrypt --algo rsa --key-file key.json --in-format base64 "<ct>"
 ```
 
 - A **private** key file holds both halves, so it can encrypt, decrypt and sign. Share only the public half (`rsa-keygen` prints it, and it is the same file with the private fields removed).
@@ -124,10 +124,10 @@ it back **byte for byte** with the password. The payload is compressed,
 encrypted with an AEAD, and the carrier is verified before you get it.
 
 ```bash
-scarcipher steg info    -i photo.png
-scarcipher steg embed   -i photo.png -c payload.py -o photo-steg.png -k 'S3cr3t!'
-scarcipher steg extract -i photo-steg.png -k 'S3cr3t!' -o recovered.py
-scarcipher steg hash    -i payload.py
+viomcipher steg info    -i photo.png
+viomcipher steg embed   -i photo.png -c payload.py -o photo-steg.png -k 'S3cr3t!'
+viomcipher steg extract -i photo-steg.png -k 'S3cr3t!' -o recovered.py
+viomcipher steg hash    -i payload.py
 ```
 
 ### Carriers
@@ -203,9 +203,9 @@ payload --zlib--> [ AES-256-GCM | ChaCha20-Poly1305 ] --> envelope --> carrier
 ## Hashing, and what a hash does not protect you from
 
 ```bash
-scarcipher hash --algo sha256 --explain "hello"
-scarcipher hash --algo sha256 --salt demo --pepper app-secret --audit "hunter2"
-scarcipher audit 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
+viomcipher hash --algo sha256 --explain "hello"
+viomcipher hash --algo sha256 --salt demo --pepper app-secret --audit "hunter2"
+viomcipher audit 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
 ```
 
 Every hash run ends with the same four answers:
@@ -215,7 +215,7 @@ Every hash run ends with the same four answers:
 3. **How long a full keyspace takes** on one GPU for that algorithm, computed from its real hashcat speed.
 4. **The fix**, in the order that matters: a unique **salt** per user (kills rainbow tables), a **pepper** kept outside the database (a dump alone is not enough), and a **slow KDF** - bcrypt cost 12+, scrypt N=2^15, or Argon2id 64 MiB - which is the only thing that makes guessing expensive. Plus constant-time comparison, rate limiting, MFA, a breached-password check, and migrating old rows on login.
 
-`scarcipher audit <digest>` does not just talk: it identifies the algorithm by the digest length, builds a small rainbow table in memory, and looks the digest up in it. That is why `--salt` matters.
+`viomcipher audit <digest>` does not just talk: it identifies the algorithm by the digest length, builds a small rainbow table in memory, and looks the digest up in it. That is why `--salt` matters.
 
 ## Explain every step
 
@@ -225,7 +225,7 @@ joined by arrows. The trace is recorded while the real run happens, so the
 values are the ones that were actually used, not a written-up example.
 
 ```bash
-scarcipher encrypt --algo caesar --shift 3 --explain "HELLO"
+viomcipher encrypt --algo caesar --shift 3 --explain "HELLO"
 ```
 
 ```
@@ -281,7 +281,7 @@ Only the first block is traced inside, so a long message stays readable.
 ## HTML report
 
 ```bash
-scarcipher hash --algo sha256 --explain-code --html report.html "hello"
+viomcipher hash --algo sha256 --explain-code --html report.html "hello"
 ```
 
 One self-contained page: the result, the whole diagram as cards joined by
@@ -317,10 +317,10 @@ advice. No assets, no JavaScript, no network - open it with `file://`.
 
 ```bash
 python3 -m unittest discover -s tests -v
-scarcipher test
+viomcipher test
 ```
 
-- `tests/test_scarcipher.py`, `tests/test_scarcipher_round2.py` - classical round trips and the official DES (FIPS 46-3), 3DES and AES (FIPS-197, SP 800-38A) vectors
+- `tests/test_viomcipher.py`, `tests/test_viomcipher_round2.py` - classical round trips and the official DES (FIPS 46-3), 3DES and AES (FIPS-197, SP 800-38A) vectors
 - `tests/test_explain.py` - the step trace: every algorithm records one, the values chain into the real result, the diagram stays a rectangle
 - `tests/test_hash.py` - every hash against `hashlib` and `hmac` at the padding boundaries, the trace, the audit and the HTML escaping
 - `tests/test_rsa.py` - key generation, PKCS#1 v1.5 / OAEP / raw round trips, signatures, corrupt keys, and the CLI
@@ -331,12 +331,12 @@ scarcipher test
 `samples/plaintext.txt` - a short message to play with:
 
 ```bash
-scarcipher encrypt --algo aes --key-format text --key "kali linux" -f samples/plaintext.txt
+viomcipher encrypt --algo aes --key-format text --key "kali linux" -f samples/plaintext.txt
 ```
 
 ## Ethics
 
-SCARCIPHER is a learning utility for cryptography courses, CTFs and
+VIOMCIPHER is a learning utility for cryptography courses, CTFs and
 authorized lab work. Only encrypt, decrypt, hash or sign data you own or
 are allowed to handle. The audit command is for your own hashes and for
 training ranges.

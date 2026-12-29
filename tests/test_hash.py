@@ -1,4 +1,4 @@
-"""SCARCIPHER - hash tests: our implementations against hashlib and hmac.
+"""VIOMCIPHER - hash tests: our implementations against hashlib and hmac.
 
 Every hash here is written from scratch, so the point of these tests is
 that it agrees with the reference implementation on the awkward lengths
@@ -16,7 +16,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
-import scarcipher as sc  # noqa: E402
+import viomcipher as sc  # noqa: E402
 
 CASES = [b"", b"a", b"abc", b"a" * 55, b"a" * 56, b"a" * 63, b"a" * 64,
          b"a" * 65, b"a" * 128, b"a" * 1000, bytes(range(256)),
@@ -25,7 +25,7 @@ CASES = [b"", b"a", b"abc", b"a" * 55, b"a" * 56, b"a" * 63, b"a" * 64,
 
 def run(*a):
     return subprocess.run([sys.executable,
-                           os.path.join(HERE, "scarcipher.py"), *a],
+                           os.path.join(HERE, "viomcipher.py"), *a],
                           capture_output=True, text=True)
 
 

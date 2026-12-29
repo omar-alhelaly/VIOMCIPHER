@@ -1,4 +1,4 @@
-"""SCARCIPHER - RSA tests: key generation, PKCS#1 v1.5, OAEP, signatures.
+"""VIOMCIPHER - RSA tests: key generation, PKCS#1 v1.5, OAEP, signatures.
 
 The keys here are small (512 and 1024 bits) so the suite stays fast. The
 maths is the same at 2048 bits; the padding is what the tests are really
@@ -13,7 +13,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
-import scarcipher as sc  # noqa: E402
+import viomcipher as sc  # noqa: E402
 
 KEY = None
 
@@ -25,7 +25,7 @@ def setUpModule():
 
 def run(*a):
     return subprocess.run([sys.executable,
-                           os.path.join(HERE, "scarcipher.py"), *a],
+                           os.path.join(HERE, "viomcipher.py"), *a],
                           capture_output=True, text=True)
 
 

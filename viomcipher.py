@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SCARCIPHER - Classical & Modern Encryption, Hashing and RSA Toolkit
+VIOMCIPHER - Classical & Modern Encryption, Hashing and RSA Toolkit
 
 Pure Python 3 standard library. No dependencies, no network.
 Caesar, Playfair, Hill, DES, 3DES, AES, RSA, SHA-256, SHA-512, SHA3-256,
@@ -27,7 +27,7 @@ import textwrap
 import time
 
 # Steganography rides in its own module so this file stays readable; the
-# toolkit still works if someone copies scarcipher.py alone.
+# toolkit still works if someone copies viomcipher.py alone.
 try:
     import steg as _steg
 except ImportError:  # pragma: no cover
@@ -38,11 +38,11 @@ CREDIT = "Made by Zenoth"
 LINKEDIN = "https://www.linkedin.com/in/omar-abdulaziz-a092b8373"
 
 # ----------------------------------------------------------------------------
-# Colors (red theme, same family as the other SCAR tools)
+# Colors (red theme, same family as the other VIOM tools)
 # ----------------------------------------------------------------------------
 
 class C:
-    RED = "\033[91m"
+    RED = "\033[92m"
     DARKRED = "\033[31m"
     GREEN = "\033[92m"
     YELLOW = "\033[93m"
@@ -90,11 +90,9 @@ def yellow(t):
 
 
 BANNER = r"""
-   _____ _________    ____  ______________  __  ____________
-  / ___// ____/   |  / __ \/ ____/  _/ __ \/ / / / ____/ __ \
-  \__ \/ /   / /| | / /_/ / /    / // /_/ / /_/ / __/ / /_/ /
- ___/ / /___/ ___ |/ _, _/ /____/ // ____/ __  / /___/ _, _/
-/____/\____/_/  |_/_/ |_|\____/___/_/   /_/ /_/_____/_/ |_|
+╦ ╦  ╦  ╔═╗ ╔╦╗ ╔═╗  ╦  ╔═╗ ╦ ╦ ╔═╗ ╦═╗
+╚╦╝  ║  ║ ║ ║║║ ║    ║  ╠═╝ ╠═╣ ╠═╣ ╠╦╝
+ ╩   ╩  ╚═╝ ╩ ╩ ╚═╝  ╩  ╩   ╩ ╩ ╚═╝ ╩╚═
 """
 
 
@@ -1306,21 +1304,21 @@ def self_test():
     check("RSA (textbook vector)", pow(65, 17, 3233), 2790)
     check("RSA (textbook vector back)", pow(2790, 2753, 3233), 65)
     rsa_tmp = rsa_keygen(512)
-    rsa_ct, _rsa_info = rsa_encrypt(rsa_tmp, b"scarcipher")
+    rsa_ct, _rsa_info = rsa_encrypt(rsa_tmp, b"viomcipher")
     check("RSA PKCS#1 round trip", rsa_decrypt(rsa_tmp, rsa_ct),
-          b"scarcipher")
-    rsa_sig = rsa_sign(rsa_tmp, b"scarcipher")
+          b"viomcipher")
+    rsa_sig = rsa_sign(rsa_tmp, b"viomcipher")
     check("RSA signature verifies",
-          rsa_verify(rsa_tmp, b"scarcipher", rsa_sig), True)
+          rsa_verify(rsa_tmp, b"viomcipher", rsa_sig), True)
     check("RSA signature rejects a change",
-          rsa_verify(rsa_tmp, b"scarcipheR", rsa_sig), False)
+          rsa_verify(rsa_tmp, b"viomcipheR", rsa_sig), False)
     return checks
 
 
 # ----------------------------------------------------------------------------
 # Hash functions from scratch: SHA-256, SHA-512, SHA3-256, BLAKE2b and
 # HMAC-SHA256. Every one is checked against the official
-# vectors (run: scarcipher test). Hashing is not encryption: it cannot be
+# vectors (run: viomcipher test). Hashing is not encryption: it cannot be
 # undone, and a fast hash is the wrong tool for a password.
 # ----------------------------------------------------------------------------
 
@@ -1918,8 +1916,8 @@ DEMO_WORDS = [
     "joshua", "amanda", "ashley", "nicole", "chelsea", "biteme", "summer",
     "ginger", "computer", "amor", "maggie", "mustang", "access", "flower",
     "merlin", "cookie", "banana", "chicken", "orange", "purple", "yellow",
-    "secret", "admin", "root", "toor", "kali", "linux", "zenoth", "scar",
-    "scarhub", "omar", "egypt", "cairo", "assiut", "matrix", "cipher",
+    "secret", "admin", "root", "toor", "kali", "linux", "zenoth", "viom",
+    "viomhub", "omar", "egypt", "cairo", "assiut", "matrix", "cipher",
     "crypto", "hacker", "cyber", "terminal", "kali2024", "kali2025",
     "password123", "admin123", "root123", "test123", "welcome1", "passw0rd",
     "p@ssw0rd", "iloveyou1", "letmein1", "qwerty1", "abc12345",
@@ -2004,7 +2002,7 @@ def print_audit(res):
         print(grey("  and one GPU still tries about %s candidates per second."
                    % _human_rate(res["gpu"])))
     print()
-    print(grey("  run: scarcipher hash --algo %s --audit \"your password\" "
+    print(grey("  run: viomcipher hash --algo %s --audit \"your password\" "
                "to see the same audit for a hash you just made"
                % res["algorithm"]))
     print_hash_advisory(res["algorithm"])
@@ -2114,7 +2112,7 @@ def rsa_keygen(bits=RSA_DEFAULT_BITS, e=65537):
         if (e * d) % lam != 1:
             continue
         return _normalize_key({
-            "type": "scarcipher-rsa-private",
+            "type": "viomcipher-rsa-private",
             "version": 1,
             "bits": bits,
             "n": _hex_int(n),
@@ -2130,7 +2128,7 @@ def rsa_keygen(bits=RSA_DEFAULT_BITS, e=65537):
 
 def rsa_public_of(key):
     """The public half of a key dict (a private key contains it)."""
-    return {"type": "scarcipher-rsa-public", "version": 1,
+    return {"type": "viomcipher-rsa-public", "version": 1,
             "bits": key.get("bits"), "n": key["n"], "e": key["e"]}
 
 
@@ -2141,7 +2139,7 @@ def rsa_key_json(key, private=True):
 def _normalize_key(obj, where="the key"):
     """Check a key dict and add the runtime fields the maths needs."""
     if not isinstance(obj, dict) or "n" not in obj or "e" not in obj:
-        raise ValueError("%s is not a SCARCIPHER RSA key (no n/e)" % where)
+        raise ValueError("%s is not a VIOMCIPHER RSA key (no n/e)" % where)
     for field in ("n", "e", "d", "p", "q", "dp", "dq", "qinv"):
         if field in obj:
             _int_hex(obj[field], "the %s field" % field)
@@ -2184,7 +2182,7 @@ def _normalize_key(obj, where="the key"):
 
 
 def load_rsa_key(path):
-    """Read a key file written by `scarcipher rsa-keygen`."""
+    """Read a key file written by `viomcipher rsa-keygen`."""
     try:
         with open(path, "r", encoding="utf-8") as fh:
             obj = json.load(fh)
@@ -2192,7 +2190,7 @@ def load_rsa_key(path):
         raise ValueError("cannot read the key file %s: %s"
                          % (path, exc.strerror or exc))
     except ValueError:
-        raise ValueError("%s is not a SCARCIPHER RSA key file (bad JSON)"
+        raise ValueError("%s is not a VIOMCIPHER RSA key file (bad JSON)"
                          % path)
     return _normalize_key(obj, path)
 
@@ -2571,7 +2569,7 @@ def build_html_report(res, show_code=False):
     out.append("<meta charset=\"utf-8\">")
     out.append("<meta name=\"viewport\" content=\"width=device-width, "
                "initial-scale=1\">")
-    out.append("<title>SCARCIPHER - %s</title>" % _esc(title))
+    out.append("<title>VIOMCIPHER - %s</title>" % _esc(title))
     out.append("<style>%s</style></head><body><div class=\"wrap\">" % HTML_CSS)
     out.append("<pre class=\"banner\">%s</pre>" % _esc(BANNER.strip("\n")))
     out.append("<div class=\"sub\">%s &middot; v%s &middot; %s</div>"
@@ -2661,7 +2659,7 @@ def build_html_report(res, show_code=False):
             out.append("<li><b>%s</b>: %s</li>" % (_esc(name), _esc(text)))
         out.append("</ul></div>")
     out.append("<div class=\"foot\">%s &middot; %s &middot; generated by "
-               "SCARCIPHER v%s &middot; hashes and ciphers here are for "
+               "VIOMCIPHER v%s &middot; hashes and ciphers here are for "
                "learning and labs</div>"
                % (_esc(CREDIT), _esc(LINKEDIN), _esc(VERSION)))
     out.append("</div></body></html>")
@@ -2793,7 +2791,7 @@ def _run_rsa_job(op, opts, warnings):
     path = opts.get("key_file")
     if not path:
         raise ValueError("RSA needs a key file: --key-file PATH "
-                         "(make one with: scarcipher rsa-keygen -o key.json)")
+                         "(make one with: viomcipher rsa-keygen -o key.json)")
     key = load_rsa_key(path)
     padding = opts.get("rsa_padding", "pkcs1")
     if padding == "raw":
@@ -3057,7 +3055,7 @@ def _interactive_hash():
     try:
         if _ask_choice("Write an HTML report you can open in a browser?",
                        ["no", "yes"]) == 2:
-            write_html_report(res, "scarcipher-report.html",
+            write_html_report(res, "viomcipher-report.html",
                               show_code=False)
     except EOFError:
         pass
@@ -3076,7 +3074,7 @@ def interactive():
         return
     if op_idx == 4:
         if _steg is None:
-            err("steg.py is missing: it has to sit next to scarcipher.py")
+            err("steg.py is missing: it has to sit next to viomcipher.py")
             return
         _steg.interactive_wizard()
         return
@@ -3109,7 +3107,7 @@ def interactive():
     elif algo == "rsa":
         path = _ask("Key file (empty to make a new 2048-bit key now)", "")
         if not path:
-            path = "scarcipher-rsa-%d.json" % RSA_DEFAULT_BITS
+            path = "viomcipher-rsa-%d.json" % RSA_DEFAULT_BITS
             print(grey("  generating a %d-bit key, this takes a moment..."
                        % RSA_DEFAULT_BITS))
             key = rsa_keygen(RSA_DEFAULT_BITS)
@@ -3177,7 +3175,7 @@ def interactive():
     try:
         if _ask_choice("Write an HTML report you can open in a browser?",
                        ["no", "yes"]) == 2:
-            write_html_report(res, "scarcipher-report.html",
+            write_html_report(res, "viomcipher-report.html",
                               show_code=show_code)
     except EOFError:
         pass
@@ -3189,29 +3187,29 @@ def interactive():
 
 HELP_TEXT = """\
 NAME
-    scarcipher - classical & modern encryption, hashing and RSA toolkit
+    viomcipher - classical & modern encryption, hashing and RSA toolkit
     (Caesar, Playfair, Hill, DES, 3DES, AES, RSA, SHA-256, SHA-512,
     SHA3-256, BLAKE2b, HMAC-SHA256) for learning and labs.
 
 SYNOPSIS
-    scarcipher                          interactive wizard
-    scarcipher encrypt|decrypt [options] [INPUT]
-    scarcipher hash [options] [INPUT]
-    scarcipher audit [HASH]
-    scarcipher rsa-keygen [--bits N] [-o key.json]
-    scarcipher sign|verify [options] [INPUT]
-    scarcipher steg info|embed|extract|hash [options]
-    command ... | scarcipher encrypt [options]
-    scarcipher list | test
+    viomcipher                          interactive wizard
+    viomcipher encrypt|decrypt [options] [INPUT]
+    viomcipher hash [options] [INPUT]
+    viomcipher audit [HASH]
+    viomcipher rsa-keygen [--bits N] [-o key.json]
+    viomcipher sign|verify [options] [INPUT]
+    viomcipher steg info|embed|extract|hash [options]
+    command ... | viomcipher encrypt [options]
+    viomcipher list | test
 
 DESCRIPTION
-    SCARCIPHER encrypts, decrypts, hashes and signs. In interactive mode
+    VIOMCIPHER encrypts, decrypts, hashes and signs. In interactive mode
     it asks what you want to do, then exactly the inputs that job needs.
     Caesar, Playfair, Hill, DES, 3DES, AES, RSA and every hash are
     implemented from scratch in pure Python: AES S-boxes are computed in
     GF(2^8), the SHA constants come from the cube roots of the primes, and
     everything is verified against the official FIPS/NIST/RFC vectors
-    (run: scarcipher test).
+    (run: viomcipher test).
 
     WARNING: Caesar, Playfair and Hill are historical toys, DES is broken
     and ECB mode leaks patterns. Protect real data with AES in CBC mode at
@@ -3297,12 +3295,12 @@ STEGANOGRAPHY (steg)
       PDF/JPEG/any    end marker: the file still opens in Word, PowerPoint,
                        a PDF reader or an image viewer
 
-    scarcipher steg info    -i carrier.png [-k PASSWORD]
-    scarcipher steg embed   -i carrier.png -c payload.py -o out.png \
+    viomcipher steg info    -i carrier.png [-k PASSWORD]
+    viomcipher steg embed   -i carrier.png -c payload.py -o out.png \
                             [-k PASSWORD] [--no-scatter] \
                             [--cipher chacha20-poly1305]
-    scarcipher steg extract -i out.png [-k PASSWORD] -o recovered.py
-    scarcipher steg hash    -i payload.py
+    viomcipher steg extract -i out.png [-k PASSWORD] -o recovered.py
+    viomcipher steg hash    -i payload.py
 
     --mode auto|lsb|append   auto: PNG uses LSB, everything else appends
     --kdf-iters N            PBKDF2 rounds [210000]
@@ -3326,27 +3324,27 @@ GENERAL OPTIONS
     -h, --help         This help
 
 EXAMPLES
-    scarcipher encrypt --algo caesar --shift 3 "HELLO"
-    scarcipher decrypt --algo playfair --keyword MONARCHY "GATLMZCLRQXA"
-    scarcipher encrypt --algo aes --key 000102030405060708090a0b0c0d0e0f \\
+    viomcipher encrypt --algo caesar --shift 3 "HELLO"
+    viomcipher decrypt --algo playfair --keyword MONARCHY "GATLMZCLRQXA"
+    viomcipher encrypt --algo aes --key 000102030405060708090a0b0c0d0e0f \\
         --mode cbc --out-format base64 "meet me at midnight"
-    scarcipher decrypt --algo aes --key 000102030405060708090a0b0c0d0e0f \\
+    viomcipher decrypt --algo aes --key 000102030405060708090a0b0c0d0e0f \\
         --mode cbc --iv <iv-from-encrypt> --in-format base64 "<blob>"
-    scarcipher rsa-keygen --bits 2048 -o key.json
-    scarcipher encrypt --algo rsa --key-file key.json --out-format base64 \\
+    viomcipher rsa-keygen --bits 2048 -o key.json
+    viomcipher encrypt --algo rsa --key-file key.json --out-format base64 \\
         "meet me at midnight"
-    scarcipher decrypt --algo rsa --key-file key.json --in-format base64 \\
+    viomcipher decrypt --algo rsa --key-file key.json --in-format base64 \\
         "<ciphertext>" --explain
-    scarcipher sign --key-file key.json --hash sha256 "release v1.2.0"
-    scarcipher verify --key-file key.json --sig <signature> "release v1.2.0"
-    scarcipher hash --algo sha256 --explain "hello"
-    scarcipher hash --algo sha256 --salt demo --audit "hunter2"
-    scarcipher audit 5f4dcc3b5aa765d61d8327deb882cf99
-    scarcipher hash --algo sha256 --html report.html --explain-code "hello"
-    scarcipher steg embed -i photo.png -c payload.py -o photo-steg.png \
+    viomcipher sign --key-file key.json --hash sha256 "release v1.2.0"
+    viomcipher verify --key-file key.json --sig <signature> "release v1.2.0"
+    viomcipher hash --algo sha256 --explain "hello"
+    viomcipher hash --algo sha256 --salt demo --audit "hunter2"
+    viomcipher audit 5f4dcc3b5aa765d61d8327deb882cf99
+    viomcipher hash --algo sha256 --html report.html --explain-code "hello"
+    viomcipher steg embed -i photo.png -c payload.py -o photo-steg.png \
         -k 'S3cr3t!'
-    scarcipher steg extract -i photo-steg.png -k 'S3cr3t!' -o recovered.py
-    scarcipher steg embed -i report.docx -c payload.py -o report-steg.docx
+    viomcipher steg extract -i photo-steg.png -k 'S3cr3t!' -o recovered.py
+    viomcipher steg embed -i report.docx -c payload.py -o report-steg.docx
 """
 
 LIST_TEXT = """\
@@ -3378,7 +3376,7 @@ steg       -c payload, -i carrier, -o output      encrypted steganography
   kdf        PBKDF2-HMAC-SHA256, 210000 rounds, 16-byte random salt
 
 Every fast hash is the wrong tool for a password: salt it, pepper it, and
-put it through bcrypt, scrypt or Argon2id. scarcipher hash --audit shows
+put it through bcrypt, scrypt or Argon2id. viomcipher hash --audit shows
 why, with a real rainbow-table lookup.
 
 Every run can show its stages: add --explain, and --explain-code to see
@@ -3406,8 +3404,8 @@ def _read_input(args):
 
 def build_parser():
     p = argparse.ArgumentParser(
-        prog="scarcipher",
-        description="SCARCIPHER - " + CREDIT + "  ·  " + LINKEDIN,
+        prog="viomcipher",
+        description="VIOMCIPHER - " + CREDIT + "  ·  " + LINKEDIN,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("-v", "--version", action="store_true")
     sub = p.add_subparsers(dest="command")
@@ -3519,7 +3517,7 @@ def _cmd_keygen(args):
             err("cannot write %s: %s" % (args.output, exc.strerror or exc))
             return 2
         ok("private key saved: %s  (mode 600)" % args.output)
-        print(grey("  encrypt with: scarcipher encrypt --algo rsa "
+        print(grey("  encrypt with: viomcipher encrypt --algo rsa "
                    "--key-file %s ..." % args.output))
         print(grey("  the same file decrypts and signs: it holds the private "
                    "half"))
@@ -3530,7 +3528,7 @@ def _cmd_keygen(args):
         warn("no -o: the private key is printed below. Save it somewhere safe.")
         print(json.dumps(key, indent=2))
         print()
-        print(grey("  next time: scarcipher rsa-keygen --bits %d -o key.json"
+        print(grey("  next time: viomcipher rsa-keygen --bits %d -o key.json"
                    % key["bits"]))
     print()
     return 0
@@ -3589,7 +3587,7 @@ def _cmd_audit(args):
             if not sys.stdin.isatty():
                 digest = sys.stdin.read().strip()
             else:
-                raise ValueError("pass a digest: scarcipher audit <hex>")
+                raise ValueError("pass a digest: viomcipher audit <hex>")
         res = run_audit(digest, algo=args.algo, limit=args.limit)
         if args.json:
             print(json.dumps(res, indent=2))
@@ -3643,7 +3641,7 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.version:
-        print("SCARCIPHER v%s - %s" % (VERSION, CREDIT))
+        print("VIOMCIPHER v%s - %s" % (VERSION, CREDIT))
         return 0
     if getattr(args, "no_color", False):
         USE_COLOR = False
@@ -3659,7 +3657,7 @@ def main(argv=None):
         return 0
     if args.command == "steg":
         if _steg is None:
-            err("steg.py is missing: it has to sit next to scarcipher.py")
+            err("steg.py is missing: it has to sit next to viomcipher.py")
             return 2
         return args._handler(args)
     if args.command == "list":
@@ -3689,7 +3687,7 @@ def main(argv=None):
         return _cmd_sign(args)
     # encrypt / decrypt
     if not args.algo:
-        err("--algo is required (or run scarcipher with no arguments "
+        err("--algo is required (or run viomcipher with no arguments "
             "for interactive mode)")
         return 2
     try:

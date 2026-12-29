@@ -1,10 +1,10 @@
-"""SCARCIPHER test suite - classical round trips + official vectors."""
+"""VIOMCIPHER test suite - classical round trips + official vectors."""
 import os
 import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import scarcipher as sc  # noqa: E402
+import viomcipher as sc  # noqa: E402
 
 
 class TestCaesar(unittest.TestCase):

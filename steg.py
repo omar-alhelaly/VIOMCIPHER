@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SCARCIPHER steganography module - hide any file inside an image, a DOCX,
+VIOMCIPHER steganography module - hide any file inside an image, a DOCX,
 a PPTX, a PDF, or any other carrier, encrypted and authenticated.
 
 Two carrier families are supported:
@@ -17,7 +17,7 @@ ChaCha20-Poly1305) under a key derived from the password with
 PBKDF2-HMAC-SHA256. Nothing in the carrier is readable without the
 password, and any single flipped bit is caught by the authentication tag.
 
-Pure standard library. The AES block function is reused from `scarcipher`
+Pure standard library. The AES block function is reused from `viomcipher`
 so this module shares the toolkit's own cipher implementation.
 
 Made by Zenoth - https://www.linkedin.com/in/omar-abdulaziz-a092b8373
@@ -211,7 +211,7 @@ def chacha20poly1305_decrypt(key, nonce, blob, aad=b""):
 
 
 # ----------------------------------------------------------------------------
-# AES-256-GCM (the block cipher comes from scarcipher itself)
+# AES-256-GCM (the block cipher comes from viomcipher itself)
 # ----------------------------------------------------------------------------
 
 _SBOX = None
@@ -387,7 +387,7 @@ def derive_key(password, salt, iters=PBKDF2_ITERS):
 
 
 def _scatter_key(key):
-    return hmac.new(key, b"scarcipher-steg-scatter", hashlib.sha256).digest()
+    return hmac.new(key, b"viomcipher-steg-scatter", hashlib.sha256).digest()
 
 
 def _encrypt(key, nonce, data, aad, cipher_id):
@@ -457,24 +457,24 @@ def build_payload(data, name, password, cipher="aes-gcm",
 def read_header(blob):
     """Parse the fixed header. No key needed: it is not secret."""
     if len(blob) < HEADER_LEN or blob[:len(MAGIC)] != MAGIC:
-        raise NotSteg("no SCARCIPHER payload here")
+        raise NotSteg("no VIOMCIPHER payload here")
     version = blob[len(MAGIC)]
     if version != 1:
         raise StegError("unsupported payload version %d" % version)
     flags = blob[len(MAGIC) + 1]
     if flags & ~(FLAG_SCATTER | FLAG_COMPRESSED):
-        raise NotSteg("no SCARCIPHER payload here")
+        raise NotSteg("no VIOMCIPHER payload here")
     cipher_id = blob[len(MAGIC) + 2]
     if cipher_id not in CIPHER_NAMES:
-        raise NotSteg("no SCARCIPHER payload here")
+        raise NotSteg("no VIOMCIPHER payload here")
     pos = len(MAGIC) + 3
     iters = struct.unpack(">I", blob[pos:pos + 4])[0]
     pos += 4
     orig_len = struct.unpack(">I", blob[pos:pos + 4])[0]
     if not 10_000 <= iters <= 50_000_000:
-        raise NotSteg("no SCARCIPHER payload here")
+        raise NotSteg("no VIOMCIPHER payload here")
     if orig_len > 1 << 31:
-        raise NotSteg("no SCARCIPHER payload here")
+        raise NotSteg("no VIOMCIPHER payload here")
     pos += 4
     salt = blob[pos:pos + SALT_LEN]
     pos += SALT_LEN
@@ -868,7 +868,7 @@ def append_extract(path):
         fh.seek(size - tail_len)
         tail = fh.read()
     if len(tail) < 4 + len(TRAILER) or tail[-4 - len(TRAILER):-4] != TRAILER:
-        raise NotSteg("no appended SCARCIPHER payload here")
+        raise NotSteg("no appended VIOMCIPHER payload here")
     length = struct.unpack(">I", tail[-4:])[0]
     if length > len(tail) - 4 - len(TRAILER):
         raise StegError("the appended payload is longer than the carrier")
@@ -941,7 +941,7 @@ def extract(path, password, mode="auto"):
         blob = append_extract(path)
     except NotSteg:
         if path.lower().endswith(".png"):
-            raise StegError("no SCARCIPHER payload found in this image")
+            raise StegError("no VIOMCIPHER payload found in this image")
         raise
     return open_payload(blob, password)
 
@@ -1037,7 +1037,7 @@ def info(path, password=None):
 
 
 # ----------------------------------------------------------------------------
-# Interactive wizard (called from the SCARCIPHER menu)
+# Interactive wizard (called from the VIOMCIPHER menu)
 # ----------------------------------------------------------------------------
 
 def interactive_wizard():
@@ -1237,7 +1237,7 @@ def _cmd_hash(args):
 
 
 def add_subparsers(sub):
-    """Attach `scarcipher steg ...` to an existing argparse subparser group."""
+    """Attach `viomcipher steg ...` to an existing argparse subparser group."""
     sp = sub.add_parser(
         "steg", help="hide a file inside an image / docx / pptx / pdf")
     ss = sp.add_subparsers(dest="steg_command")
@@ -1281,7 +1281,7 @@ def add_subparsers(sub):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        prog="steg", description="SCARCIPHER steganography module")
+        prog="steg", description="VIOMCIPHER steganography module")
     add_subparsers(parser.add_subparsers(dest="command"))
     args = parser.parse_args(argv)
     return args._handler(args)

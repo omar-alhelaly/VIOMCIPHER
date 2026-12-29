@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 #
-# SCARCIPHER installer for Kali Linux (and any Linux with python3)
+# VIOMCIPHER installer for Kali Linux (and any Linux with python3)
 # Made by Zenoth - https://www.linkedin.com/in/omar-abdulaziz-a092b8373
 #
 set -euo pipefail
 
-RED='\033[91m'
+RED='\033[92m'
 BOLD='\033[1m'
 GREY='\033[90m'
 RESET='\033[0m'
@@ -17,7 +17,7 @@ echo "  \__ \/ /   / /| | / /_/ / /    / // /_/ / /_/ / __/ / /_/ /"
 echo " ___/ / /___/ ___ |/ _, _/ /____/ // ____/ __  / /___/ _, _/ "
 echo "/____/\____/_/  |_/_/ |_|\____/___/_/   /_/ /_/_____/_/ |_|  "
 echo -e "${RESET}"
-echo -e "${GREY}SCARCIPHER installer${RESET}"
+echo -e "${GREY}VIOMCIPHER installer${RESET}"
 echo
 
 # 1. python3 check
@@ -50,29 +50,29 @@ fi
 
 # 3. install
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-$SUDO cp "$SRC_DIR/scarcipher.py" "$DEST/scarcipher"
-$SUDO chmod +x "$DEST/scarcipher"
-echo -e "${GREY}[+] installed ${DEST}/scarcipher${RESET}"
+$SUDO cp "$SRC_DIR/viomcipher.py" "$DEST/viomcipher"
+$SUDO chmod +x "$DEST/viomcipher"
+echo -e "${GREY}[+] installed ${DEST}/viomcipher${RESET}"
 
-# 3b. steganography module (scarcipher steg ...)
+# 3b. steganography module (viomcipher steg ...)
 if [[ -f "$SRC_DIR/steg.py" ]]; then
     $SUDO cp "$SRC_DIR/steg.py" "$DEST/steg.py"
     echo -e "${GREY}[+] installed ${DEST}/steg.py${RESET}"
 else
-    echo -e "${RED}[!] steg.py not found next to scarcipher.py${RESET}"
-    echo -e "${RED}    \`scarcipher steg\` will not work without it${RESET}"
+    echo -e "${RED}[!] steg.py not found next to viomcipher.py${RESET}"
+    echo -e "${RED}    \`viomcipher steg\` will not work without it${RESET}"
 fi
 
 # 4. verify
-if "$DEST/scarcipher" --version >/dev/null 2>&1; then
-    echo -e "${GREY}[+] sanity check passed:${RESET} $("$DEST/scarcipher" --version)"
+if "$DEST/viomcipher" --version >/dev/null 2>&1; then
+    echo -e "${GREY}[+] sanity check passed:${RESET} $("$DEST/viomcipher" --version)"
 else
     echo -e "${RED}[!] sanity check failed${RESET}"
     exit 1
 fi
 
 # 5. self test against official vectors
-if "$DEST/scarcipher" test --no-color >/dev/null 2>&1; then
+if "$DEST/viomcipher" test --no-color >/dev/null 2>&1; then
     echo -e "${GREY}[+] known-answer tests passed (FIPS/NIST/RFC vectors)${RESET}"
 else
     echo -e "${RED}[!] self test failed${RESET}"
@@ -80,5 +80,5 @@ else
 fi
 
 echo
-echo -e "${GREY}Run:${RESET} scarcipher        ${GREY}(interactive wizard)${RESET}"
-echo -e "${GREY} or:${RESET} scarcipher --help"
+echo -e "${GREY}Run:${RESET} viomcipher        ${GREY}(interactive wizard)${RESET}"
+echo -e "${GREY} or:${RESET} viomcipher --help"

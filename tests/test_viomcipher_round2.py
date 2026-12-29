@@ -1,13 +1,13 @@
 import os, subprocess, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
-import scarcipher as sc
+import viomcipher as sc
 
 K = "000102030405060708090a0b0c0d0e0f"
 
 
 def run(*a):
-    return subprocess.run([sys.executable, os.path.join(HERE, "scarcipher.py"), *a],
+    return subprocess.run([sys.executable, os.path.join(HERE, "viomcipher.py"), *a],
                           capture_output=True, text=True)
 
 
