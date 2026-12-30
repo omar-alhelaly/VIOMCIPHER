@@ -16,6 +16,7 @@ echo -e "${RED}${BOLD}"
 printf '%s\n' ' _    __________  __  _________________  __  ____________' '| |  / /  _/ __ \/  |/  / ____/  _/ __ \/ / / / ____/ __ \' '| | / // // / / / /|_/ / /    / // /_/ / /_/ / __/ / /_/ /' '| |/ // // /_/ / /  / / /____/ // ____/ __  / /___/ _, _/' '|___/___/\____/_/  /_/\____/___/_/   /_/ /_/_____/_/ |_|'
 echo -e "${RESET}"
 echo -e "${GREY}VIOMCIPHER installer${RESET}"
+echo
 # Credit block: version and authors on one line, then one author per line.
 # The version is read from the source so it cannot drift from the tool's.
 VER="$(sed -n 's/^VERSION = "\([^"]*\)"/\1/p' "$SRC_DIR/viomcipher.py" | head -n1)"

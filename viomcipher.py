@@ -119,7 +119,9 @@ BANNER = r"""
 def print_banner():
     for line in BANNER.rstrip("\n").splitlines():
         print(red(line))
+    print()
     print(grey("        Classical & Modern Cryptography Toolkit"))
+    print()
     for line in credit_lines():
         print(grey("        " + line))
     print()
