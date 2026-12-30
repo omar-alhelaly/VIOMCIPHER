@@ -26,13 +26,6 @@ import sys
 import textwrap
 import time
 
-# Steganography rides in its own module so this file stays readable; the
-# toolkit still works if someone copies viomcipher.py alone.
-try:
-    import steg as _steg
-except ImportError:  # pragma: no cover
-    _steg = None
-
 VERSION = "1.3.0"
 # The credit block: version and authors on the first line, then one author
 # per line, so the LinkedIn links are readable instead of squeezed onto the
@@ -3171,16 +3164,9 @@ def interactive():
     print(grey("default shown in brackets. Ctrl+C to quit."))
     print()
     op_idx = _ask_choice("What do you want to do?",
-                         ["Encrypt", "Decrypt", "Hash a message",
-                          "Hide a file inside a carrier (steganography)"])
+                         ["Encrypt", "Decrypt", "Hash a message"])
     if op_idx == 3:
         _interactive_hash()
-        return
-    if op_idx == 4:
-        if _steg is None:
-            err("steg.py is missing: it has to sit next to viomcipher.py")
-            return
-        _steg.interactive_wizard()
         return
     op = "encrypt" if op_idx == 1 else "decrypt"
     algo_idx = _ask_choice(
@@ -3293,7 +3279,6 @@ SYNOPSIS
     viomcipher audit [HASH]
     viomcipher rsa-keygen [--bits N] [-o key.json]
     viomcipher sign|verify [options] [INPUT]
-    viomcipher steg info|embed|extract|hash [options]
     command ... | viomcipher encrypt [options]
     viomcipher list | test
 
@@ -3337,7 +3322,6 @@ COMMANDS
     audit         Identify a digest and attack it with a local rainbow table
     rsa-keygen    Make an RSA key pair
     sign, verify  PKCS#1 v1.5 signature over a hash of INPUT
-    steg          Hide any file inside a carrier, encrypted (see below)
     list          List algorithms and what each one needs
     test          Run known-answer tests against official vectors
 
@@ -3389,33 +3373,6 @@ AUDIT OPTIONS (audit)
     --explain          Also print how that hash leaks, how it is cracked
                        and the fix (salt, pepper, slow KDF)
 
-STEGANOGRAPHY (steg)
-    Hide any file - a script, a document, a binary - inside a carrier and
-    get it back byte for byte with the password. The payload is compressed,
-    encrypted with an AEAD (AES-256-GCM or ChaCha20-Poly1305) under a
-    PBKDF2-HMAC-SHA256 key, and the carrier is verified before you get it.
-
-    Two carrier families:
-      PNG              one bit per colour sample (alpha untouched), either
-                       sequential or scattered with a keyed permutation
-      DOCX/PPTX/XLSX/  an encrypted blob appended behind the carrier's own
-      PDF/JPEG/any    end marker: the file still opens in Word, PowerPoint,
-                       a PDF reader or an image viewer
-
-    viomcipher steg info    -i carrier.png [-k PASSWORD]
-    viomcipher steg embed   -i carrier.png -c payload.py -o out.png \
-                            [-k PASSWORD] [--no-scatter] \
-                            [--cipher chacha20-poly1305]
-    viomcipher steg extract -i out.png [-k PASSWORD] -o recovered.py
-    viomcipher steg hash    -i payload.py
-
-    --mode auto|lsb|append   auto: PNG uses LSB, everything else appends
-    --kdf-iters N            PBKDF2 rounds [210000]
-    --no-compress            store the payload uncompressed
-
-    The password is never stored. Losing it loses the payload; there is no
-    recovery path, by design.
-
 GENERAL OPTIONS
     -f, --file PATH    Read input from a file instead of an argument
     -o, --output PATH  Write the result to a file
@@ -3451,10 +3408,6 @@ EXAMPLES
     viomcipher hash --algo sha256 --audit --explain "hunter2"
     viomcipher audit 5f4dcc3b5aa765d61d8327deb882cf99
     viomcipher hash --algo sha256 --html report.html --explain-code "hello"
-    viomcipher steg embed -i photo.png -c payload.py -o photo-steg.png \
-        -k 'S3cr3t!'
-    viomcipher steg extract -i photo-steg.png -k 'S3cr3t!' -o recovered.py
-    viomcipher steg embed -i report.docx -c payload.py -o report-steg.docx
 """
 
 LIST_TEXT = """\
@@ -3474,16 +3427,6 @@ hash       --algo, optional --salt/--pepper        one way, not encryption
   sha3-256  256 bits                               fine for integrity
   blake2b   512 bits                               fine for integrity
   hmac-sha256 256 bits, needs --hmac-key           keyed, fine for MACs
-
-steg       -c payload, -i carrier, -o output      encrypted steganography
-  png        carrier: any PNG    LSB, sequential or scattered
-  docx       carrier: any DOCX   appended behind the archive
-  pptx       carrier: any PPTX   appended behind the archive
-  xlsx       carrier: any XLSX   appended behind the archive
-  pdf        carrier: any PDF    appended after %%EOF
-  any        carrier: any file   appended at the end
-  ciphers    aes-256-gcm (default) | chacha20-poly1305
-  kdf        PBKDF2-HMAC-SHA256, 210000 rounds, 16-byte random salt
 
 Every fast hash is the wrong tool for a password: salt it, pepper it, and
 put it through bcrypt, scrypt or Argon2id. viomcipher hash --audit shows
@@ -3606,8 +3549,6 @@ def build_parser():
     for name in ("interactive", "list", "test"):
         sp = sub.add_parser(name)
         sp.add_argument("--no-color", action="store_true")
-    if _steg is not None:
-        _steg.add_subparsers(sub)
     return p
 
 
@@ -3757,7 +3698,7 @@ def main(argv=None):
     if "--no-color" in argv or os.environ.get("NO_COLOR"):
         USE_COLOR = False
         argv = [x for x in argv if x != "--no-color"]
-    if ("-h" in argv or "--help" in argv) and "steg" not in argv:
+    if "-h" in argv or "--help" in argv:
         print_banner()
         sys.stdout.write(HELP_TEXT)
         return 0
@@ -3785,11 +3726,6 @@ def main(argv=None):
             err(str(exc))
             return 2
         return 0
-    if args.command == "steg":
-        if _steg is None:
-            err("steg.py is missing: it has to sit next to viomcipher.py")
-            return 2
-        return args._handler(args)
     if args.command == "list":
         print_banner()
         sys.stdout.write(LIST_TEXT)

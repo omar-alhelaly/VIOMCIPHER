@@ -59,15 +59,6 @@ $SUDO cp "$SRC_DIR/viomcipher.py" "$DEST/viomcipher"
 $SUDO chmod +x "$DEST/viomcipher"
 echo -e "${GREY}[+] installed ${DEST}/viomcipher${RESET}"
 
-# 3b. steganography module (viomcipher steg ...)
-if [[ -f "$SRC_DIR/steg.py" ]]; then
-    $SUDO cp "$SRC_DIR/steg.py" "$DEST/steg.py"
-    echo -e "${GREY}[+] installed ${DEST}/steg.py${RESET}"
-else
-    echo -e "${RED}[!] steg.py not found next to viomcipher.py${RESET}"
-    echo -e "${RED}    \`viomcipher steg\` will not work without it${RESET}"
-fi
-
 # 4. verify
 if "$DEST/viomcipher" --version >/dev/null 2>&1; then
     echo -e "${GREY}[+] sanity check passed:${RESET} $("$DEST/viomcipher" --version | head -n1)"
