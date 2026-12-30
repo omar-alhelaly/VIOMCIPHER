@@ -3256,7 +3256,7 @@ BLOCK CIPHER OPTIONS (des, 3des, aes)
     --iv HEX           IV for CBC (DES/3DES: 16 hex, AES: 32 hex);
                        a random IV is generated if omitted on encrypt
     --padding P        pkcs7 | zeros | none  [pkcs7]
-    --in-format F      text | hex | base64  [text]
+    --in-format F      text | hex | base64  [hex for decrypt, text else]
     --out-format F     text | hex | base64  [text for decrypt, hex else]
 
 RSA OPTIONS (--algo rsa, sign, verify)
@@ -3433,8 +3433,10 @@ def build_parser():
         sp.add_argument("--iv", default="")
         sp.add_argument("--padding", choices=["pkcs7", "zeros", "none"],
                         default="pkcs7")
+        # No hard default: encrypt writes hex, so decrypt has to read hex.
+        # main() fills this in per command (hex for decrypt, text otherwise).
         sp.add_argument("--in-format", choices=["text", "hex", "base64"],
-                        default="text")
+                        default=None)
         sp.add_argument("--out-format", choices=["text", "hex", "base64"],
                         default=None)
         sp.add_argument("-f", "--file", default="")
@@ -3642,6 +3644,12 @@ def main(argv=None):
         return 0
     parser = build_parser()
     args = parser.parse_args(argv)
+    if getattr(args, "in_format", "text") is None:
+        # encrypt hands back hex by default (encode_output), so decrypt reads
+        # hex by default. Reading a hex ciphertext as text turned it into its
+        # ASCII bytes: twice the length, so the blocks decrypted to garbage and
+        # the PKCS#7 check failed on data that was never wrong.
+        args.in_format = "hex" if args.command == "decrypt" else "text"
     if args.version:
         print("VIOMCIPHER v%s - %s" % (VERSION, CREDIT))
         return 0
