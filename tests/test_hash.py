@@ -144,10 +144,20 @@ class TestHashCli(unittest.TestCase):
         self.assertIn("CRACKED", r.stdout)
         self.assertIn("123456", r.stdout)
 
-    def test_hash_with_audit_prints_the_fix(self):
+    def test_hash_with_audit_prints_the_lookup(self):
         r = run("hash", "--algo", "sha256", "--audit", "--no-color", "123456")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("rainbow", r.stdout.lower())
+        self.assertIn("CRACKED", r.stdout)
+        # the fix is an explanation, so it needs --explain (see
+        # tests/test_quiet_by_default.py)
+        self.assertNotIn("The fix", r.stdout)
+
+    def test_hash_with_audit_and_explain_prints_the_fix(self):
+        r = run("hash", "--algo", "sha256", "--audit", "--explain",
+                "--no-color", "123456")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("CRACKED", r.stdout)
         self.assertIn("The fix", r.stdout)
 
     def test_bad_digest_is_an_error_not_a_traceback(self):
