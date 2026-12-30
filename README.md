@@ -25,7 +25,8 @@ from scratch and verified against the official FIPS / NIST / RFC vectors.
 - **Seven ciphers**: Caesar, Playfair, Hill, DES, 3DES (2-key and 3-key EDE), AES (128/192/256) and RSA
 - **Five hashes**: SHA-256, SHA-512, SHA3-256, BLAKE2b and HMAC-SHA256
 - **RSA the whole way**: key generation, PKCS#1 v1.5 and OAEP-SHA256 encryption, and PKCS#1 v1.5 signatures over SHA-256
-- **Hash audit**: after any hash, the tool explains how that hash leaks, how it is cracked and looked up in rainbow tables, and the fix. `viomcipher audit <digest>` proves it with a local rainbow-table lookup
+- **Hash audit**: `viomcipher audit <digest>` identifies a digest and attacks it with a local rainbow-table lookup. Add `--explain` and it also spells out how that hash leaks, how it is cracked and looked up, and the fix
+- **Quiet by default**: a command prints its result and nothing else. The explanation, the step diagram and the hash advice are one `--explain` away, never pushed at you unasked
 - **Interactive wizard**: asks what you want to do (encrypt, decrypt, hash), then the algorithm, then exactly the inputs that job needs
 - **Full flags mode**: everything scriptable, `--json` output, stdin and file input
 - **From scratch**: AES S-boxes computed in GF(2^8), SHA constants derived from the square and cube roots of the primes, Keccak-f[1600], BLAKE2b, Miller-Rabin primes and CRT RSA. All checked against the official vectors (`viomcipher test`)
@@ -72,8 +73,9 @@ The wizard asks:
    through a round trip gives the plaintext back. A result that is not
    readable text is shown as hex with a note instead of failing.
 4. **After the result**, whether to show the step-by-step explanation, the
-   code behind each step, the rainbow-table audit (for a hash) and an HTML
-   report.
+   code behind each step, the rainbow-table audit (for a hash), the hash
+   advice and an HTML report. Every one of those is a question with a
+   default of no: the wizard does not explain anything you did not ask for.
 
 Scripted examples:
 
@@ -211,7 +213,8 @@ viomcipher hash --algo sha256 --salt demo --pepper app-secret --audit "hunter2"
 viomcipher audit 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
 ```
 
-Every hash run ends with the same four answers:
+Nothing is printed after the digest unless you add `--explain`. With it,
+every hash run ends with the same four answers:
 
 1. **How the hash gets out of the database**: SQL injection, a leaked backup, an exposed replica, logs and `.env` files, malware or an insider, and then combolists that circulate for years.
 2. **How it is turned back into the password**: rainbow tables, online lookup services (crackstation, hashes.com), wordlists with rules (rockyou, SecLists), GPU tools (hashcat, john), and for NTLM the pass-the-hash shortcut.
@@ -305,10 +308,11 @@ advice. No assets, no JavaScript, no network - open it with `file://`.
 | `--mode`, `--iv`, `--padding` | Block mode, IV, padding scheme |
 | `--salt`, `--random-salt`, `--pepper`, `--hmac-key` | Hash salting, peppering and HMAC keys |
 | `--audit` | After hashing, attack the digest with a local rainbow table |
+| `--explain` (hash, audit) | Also print how that hash leaks, how it is cracked and the fix |
 | `--sig` | Signature to verify (signatures are PKCS#1 v1.5 over SHA-256) |
 | `--in-format` / `--out-format` | text, hex or base64 (default: encrypt writes hex, decrypt reads hex) |
 | `-f, --file` / `-o, --output` | Read input from / write result to a file |
-| `--explain` | After the result, show what the run did stage by stage |
+| `--explain` | After the result, show what the run did stage by stage (for `hash` and `audit`, also the hash advice). Without it you get the result only |
 | `--explain-code` | With `--explain`, also print the code behind each stage |
 | `--html PATH` | Write the whole run as a page that opens in a browser |
 | `--json` | Machine-readable output (includes the trace and the diagram) |
