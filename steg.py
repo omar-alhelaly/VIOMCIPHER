@@ -20,7 +20,7 @@ password, and any single flipped bit is caught by the authentication tag.
 Pure standard library. The AES block function is reused from `viomcipher`
 so this module shares the toolkit's own cipher implementation.
 
-Made by Zenoth - https://www.linkedin.com/in/omar-abdulaziz-a092b8373
+Made by Zeckor & Vida
 """
 
 import argparse
