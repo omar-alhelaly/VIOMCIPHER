@@ -5,6 +5,8 @@
 #
 set -euo pipefail
 
+SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 RED='\033[92m'
 BOLD='\033[1m'
 GREY='\033[90m'
@@ -14,6 +16,12 @@ echo -e "${RED}${BOLD}"
 printf '%s\n' ' _    __________  __  _________________  __  ____________' '| |  / /  _/ __ \/  |/  / ____/  _/ __ \/ / / / ____/ __ \' '| | / // // / / / /|_/ / /    / // /_/ / /_/ / __/ / /_/ /' '| |/ // // /_/ / /  / / /____/ // ____/ __  / /___/ _, _/' '|___/___/\____/_/  /_/\____/___/_/   /_/ /_/_____/_/ |_|'
 echo -e "${RESET}"
 echo -e "${GREY}VIOMCIPHER installer${RESET}"
+# Credit block: version and authors on one line, then one author per line.
+# The version is read from the source so it cannot drift from the tool's.
+VER="$(sed -n 's/^VERSION = "\([^"]*\)"/\1/p' "$SRC_DIR/viomcipher.py" | head -n1)"
+echo -e "${GREY}VIOMCIPHER v${VER} · Made by Zeckor & Vida${RESET}"
+echo -e "${GREY}Zeckor: linkedin.com/in/omar-abdulaziz-a092b8373${RESET}"
+echo -e "${GREY}Vida: linkedin.com/in/abdallah-saed-86a42936a${RESET}"
 echo
 
 # 1. python3 check
@@ -46,7 +54,6 @@ else
 fi
 
 # 3. install
-SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 $SUDO cp "$SRC_DIR/viomcipher.py" "$DEST/viomcipher"
 $SUDO chmod +x "$DEST/viomcipher"
 echo -e "${GREY}[+] installed ${DEST}/viomcipher${RESET}"
@@ -62,7 +69,7 @@ fi
 
 # 4. verify
 if "$DEST/viomcipher" --version >/dev/null 2>&1; then
-    echo -e "${GREY}[+] sanity check passed:${RESET} $("$DEST/viomcipher" --version)"
+    echo -e "${GREY}[+] sanity check passed:${RESET} $("$DEST/viomcipher" --version | head -n1)"
 else
     echo -e "${RED}[!] sanity check failed${RESET}"
     exit 1
