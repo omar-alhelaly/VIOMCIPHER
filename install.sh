@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # VIOMCIPHER installer for Kali Linux (and any Linux with python3)
-# Made by Zeckor & Vida
+# Made by Zeckor & Vida - https://www.linkedin.com/in/omar-abdulaziz-a092b8373
 #
 set -euo pipefail
 

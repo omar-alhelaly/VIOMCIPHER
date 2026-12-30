@@ -343,4 +343,4 @@ training ranges.
 
 ## Author
 
-Made by **Zeckor & Vida**
+Made by **Zeckor & Vida** - [LinkedIn](https://www.linkedin.com/in/omar-abdulaziz-a092b8373)

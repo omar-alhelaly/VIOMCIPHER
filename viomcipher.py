@@ -7,7 +7,7 @@ Caesar, Playfair, Hill, DES, 3DES, AES, RSA, SHA-256, SHA-512, SHA3-256,
 BLAKE2b and HMAC-SHA256 implemented from scratch for education.
 Classical ciphers, DES and ECB mode are INSECURE, and a fast hash is the
 wrong tool for a password: study them, do not protect real data with them.
-Made by Zeckor & Vida
+Made by Zeckor & Vida - https://www.linkedin.com/in/omar-abdulaziz-a092b8373
 """
 
 import argparse
@@ -34,7 +34,7 @@ except ImportError:  # pragma: no cover
     _steg = None
 
 VERSION = "1.3.0"
-CREDIT = "Made by Zeckor & Vida"
+CREDIT = "Made by Zeckor & Vida  ·  https://www.linkedin.com/in/omar-abdulaziz-a092b8373"
 
 # ----------------------------------------------------------------------------
 # Colors (red theme, same family as the other VIOM tools)
