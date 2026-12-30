@@ -1971,7 +1971,7 @@ def run_audit(digest_hex, algo=None, limit=20000):
             "status": HASH_INFO[algo]["status"], "mode": HASH_INFO[algo]["mode"]}
 
 
-def print_audit(res):
+def print_audit(res, advisory=False):
     print()
     print(bred("== Audit of a hash =="))
     print(grey("digest     : ") + white(res["digest"]))
@@ -2006,7 +2006,8 @@ def print_audit(res):
     print(grey("  run: viomcipher hash --algo %s --audit \"your password\" "
                "to see the same audit for a hash you just made"
                % res["algorithm"]))
-    print_hash_advisory(res["algorithm"])
+    if advisory:
+        print_hash_advisory(res["algorithm"])
 
 
 def _human_rate(rate):
@@ -2768,7 +2769,7 @@ def run_hash(algo, opts):
     return _with_trace(opts, lambda: _run_hash_inner(algo, opts))
 
 
-def print_hash_result(res, advisory=True):
+def print_hash_result(res, advisory=False):
     print()
     print(bred("== Hash =="))
     print(grey("algorithm : ") + white(hash_label(res["algorithm"]))
@@ -3116,7 +3117,8 @@ def _interactive_hash():
     if _ask_choice("Attack this digest with a local rainbow table?",
                    ["yes", "no"], "1") == 1:
         print_audit(run_audit(res["result"], algo=algo))
-    else:
+    if _ask_choice("Explain how a hash leaks and how to fix it?",
+                   ["no", "yes"], "1") == 2:
         print_hash_advisory(algo)
     try:
         if _ask_choice("Write an HTML report you can open in a browser?",
@@ -3273,15 +3275,18 @@ DESCRIPTION
     minimum, preferably an AEAD mode from a vetted library.
 
     HASHING IS NOT ENCRYPTION. A hash cannot be undone; a leaked hash is
-    attacked by guessing. After every hash run the tool prints how that
-    hash leaks, how it is cracked and looked up in rainbow tables, and the
-    fix: a unique salt per user, a pepper kept outside the database, and a
-    slow KDF (bcrypt, scrypt or Argon2id) instead of a fast hash.
+    attacked by guessing. A hash or an audit run prints its result and
+    stops there. Add --explain and it also prints how that hash leaks, how
+    it is cracked and looked up in rainbow tables, and the fix: a unique
+    salt per user, a pepper kept outside the database, and a slow KDF
+    (bcrypt, scrypt or Argon2id) instead of a fast hash.
 
-    Every run can show its work: --explain draws what the algorithm did as
-    boxes joined by arrows, --explain-code prints the code behind each
-    stage, and --html report.html writes the same thing as one page that
-    opens in a browser.
+    EVERY COMMAND PRINTS ITS RESULT AND NOTHING ELSE. Nothing is explained
+    unless you ask for it: --explain draws what the algorithm did as boxes
+    joined by arrows (and, for a hash, the advice above), --explain-code
+    prints the code behind each stage, and --html report.html writes the
+    same thing as one page that opens in a browser. In the wizard you are
+    asked after the result.
 
     The format questions follow the direction of the job, in the wizard and
     on the command line alike: encrypt writes hex, decrypt reads hex, so
@@ -3337,12 +3342,16 @@ HASH OPTIONS (hash)
     --random-salt      Generate a 16-byte random salt and print it
     --pepper SECRET    Application-wide secret kept outside the database
     --audit            After hashing, attack the digest with a local
-                       rainbow table and explain the fix
+                       rainbow table
     --in-format F      text | hex | base64  [text]
+    --explain          Also print how this hash leaks, how it is cracked
+                       and the fix (salt, pepper, slow KDF)
 
 AUDIT OPTIONS (audit)
     --algo NAME        Force the algorithm instead of guessing by length
     --limit N          Rainbow table size [20000]
+    --explain          Also print how that hash leaks, how it is cracked
+                       and the fix (salt, pepper, slow KDF)
 
 STEGANOGRAPHY (steg)
     Hide any file - a script, a document, a binary - inside a carrier and
@@ -3376,7 +3385,9 @@ GENERAL OPTIONS
     -o, --output PATH  Write the result to a file
     --explain          After the result, show what the run did stage by
                        stage: a box per step with the value going in and
-                       out, joined by arrows
+                       out, joined by arrows. For hash and audit it also
+                       prints the hash advice. Without it, the result is
+                       all you get
     --explain-code     With --explain, also print the code behind each step
     --html PATH        Write the whole run (result, diagram, code, hash
                        advice) as one page that opens in a browser
@@ -3401,6 +3412,7 @@ EXAMPLES
     viomcipher verify --key-file key.json --sig <signature> "release v1.2.0"
     viomcipher hash --algo sha256 --explain "hello"
     viomcipher hash --algo sha256 --salt demo --audit "hunter2"
+    viomcipher hash --algo sha256 --audit --explain "hunter2"
     viomcipher audit 5f4dcc3b5aa765d61d8327deb882cf99
     viomcipher hash --algo sha256 --html report.html --explain-code "hello"
     viomcipher steg embed -i photo.png -c payload.py -o photo-steg.png \
@@ -3526,7 +3538,8 @@ def build_parser():
     hs.add_argument("--html", default="")
     hs.add_argument("--json", action="store_true")
     hs.add_argument("--no-color", action="store_true")
-    hs.add_argument("--explain", action="store_true")
+    hs.add_argument("--explain", action="store_true",
+                    help="also explain how this hash leaks and how to fix it")
     hs.add_argument("--explain-code", action="store_true")
     au = sub.add_parser("audit")
     au.add_argument("digest", nargs="?")
@@ -3534,6 +3547,8 @@ def build_parser():
     au.add_argument("--limit", type=int, default=20000)
     au.add_argument("--json", action="store_true")
     au.add_argument("--no-color", action="store_true")
+    au.add_argument("--explain", action="store_true",
+                    help="also explain how this hash leaks and how to fix it")
     kg = sub.add_parser("rsa-keygen")
     kg.add_argument("--bits", type=int, default=RSA_DEFAULT_BITS)
     kg.add_argument("-o", "--output", default="")
@@ -3622,12 +3637,17 @@ def _cmd_hash(args):
                 out["audit"] = audit_res
             print(json.dumps(out, indent=2))
         else:
-            print_hash_result(res, advisory=False)
+            # The result and nothing else. The advice (how the hash leaks,
+            # how it is cracked, the fix) is course material, but printing it
+            # after every hash buried the digest the user asked for, so it
+            # moved behind --explain. Nothing was deleted: same text, same
+            # tables, one flag away.
+            print_hash_result(res)
             if opts["explain"]:
                 print_explanation(res, show_code=bool(args.explain_code))
             if audit_res is not None:
-                print_audit(audit_res)
-            else:
+                print_audit(audit_res, advisory=opts["explain"])
+            elif opts["explain"]:
                 print_hash_advisory(args.algo)
             if args.html:
                 write_html_report(res, args.html,
@@ -3659,7 +3679,7 @@ def _cmd_audit(args):
         if args.json:
             print(json.dumps(res, indent=2))
         else:
-            print_audit(res)
+            print_audit(res, advisory=args.explain)
     except (ValueError, OSError) as exc:
         err(str(exc))
         return 2
