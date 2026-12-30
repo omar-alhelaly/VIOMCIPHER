@@ -3018,6 +3018,72 @@ def _ask_choice(prompt, choices, default="1"):
         err("pick a number between 1 and %d" % len(choices))
 
 
+FORMATS = ["text", "hex", "base64"]
+
+
+def _ask_formats(op):
+    """Ask the two format questions with defaults that match the job.
+
+    encrypt writes hex, so encrypt's output defaults to hex; decrypt then has
+    to read that hex back, so decrypt's input defaults to hex. Asking in the
+    other order is what handed DES ciphertext to the text printer (binary the
+    tool then refused to show) and what made a pasted hex ciphertext decrypt
+    to garbage. The command line has followed this rule since the decrypt fix
+    (main() fills in --in-format per command); the wizard follows the same one.
+    """
+    in_default = "1" if op == "encrypt" else "2"
+    out_default = "2" if op == "encrypt" else "1"
+    f = _ask_choice(
+        "Input format?",
+        ["text    (words you type: letters, digits, spaces)",
+         "hex     (bytes as 0-9a-f pairs: what encrypt prints)",
+         "base64  (bytes as base64 text)"], in_default)
+    o = _ask_choice(
+        "Output format?",
+        ["text    (readable, only when the bytes are valid UTF-8)",
+         "hex     (0-9a-f pairs: the safe way to carry ciphertext)",
+         "base64  (shorter than hex, still plain text)"], out_default)
+    return FORMATS[f - 1], FORMATS[o - 1]
+
+
+def _readable(text):
+    return all(ch.isprintable() or ch in "\r\n\t" for ch in text)
+
+
+def _rerun_as_hex(op, opts):
+    opts["out_format"] = "hex"
+    res = run_job(op, opts)
+    res.setdefault("warnings", []).append(
+        "the bytes are not readable text, so they are shown as hex: paste "
+        "that hex back with input format hex to decrypt them")
+    return res
+
+
+def _run_interactive_job(op, opts):
+    """run_job, but the wizard never dead-ends on a format mistake.
+
+    There is no command line in the wizard, so "use --out-format hex" is not
+    advice the user can follow mid-run: a result that is not valid UTF-8 (or
+    that decodes to control characters) is shown as hex instead, with a note.
+    A decrypt that fails its padding check gets the usual cause added.
+    """
+    try:
+        res = run_job(op, opts)
+    except ValueError as exc:
+        msg = str(exc)
+        if opts.get("out_format") == "text" and "not valid UTF-8" in msg:
+            return _rerun_as_hex(op, opts)
+        if op == "decrypt" and "padding" in msg.lower():
+            raise ValueError(
+                "%s\n  check the input format first (hex is what encrypt "
+                "prints), then the key and the IV" % msg)
+        raise
+    if (opts.get("out_format") == "text"
+            and not _readable(res.get("result", ""))):
+        return _rerun_as_hex(op, opts)
+    return res
+
+
 def _interactive_hash():
     idx = _ask_choice(
         "Pick a hash:",
@@ -3120,12 +3186,7 @@ def interactive():
                            "OAEP with SHA-256 (modern)",
                            "raw (textbook only, unsafe)"])
         opts["rsa_padding"] = ["pkcs1", "oaep", "raw"][pad - 1]
-        fmt = _ask_choice("Input format?", ["text", "hex", "base64"],
-                          "1" if op == "encrypt" else "2")
-        opts["in_format"] = ["text", "hex", "base64"][fmt - 1]
-        out = _ask_choice("Output format?", ["text", "hex", "base64"],
-                          "2" if op == "encrypt" else "1")
-        opts["out_format"] = ["text", "hex", "base64"][out - 1]
+        opts["in_format"], opts["out_format"] = _ask_formats(op)
     else:
         if algo == "des":
             expect = "8 bytes = 16 hex chars"
@@ -3149,11 +3210,7 @@ def interactive():
             opts["iv"] = bytes.fromhex(iv_ans) if iv_ans else None
         p = _ask_choice("Padding?", ["pkcs7 (recommended)", "zeros", "none"])
         opts["padding"] = ["pkcs7", "zeros", "none"][p - 1]
-        f = _ask_choice("Input format?", ["text", "hex", "base64"])
-        opts["in_format"] = ["text", "hex", "base64"][f - 1]
-        o = _ask_choice("Output format?", ["text", "hex", "base64"],
-                        "1" if op == "decrypt" else "2")
-        opts["out_format"] = ["text", "hex", "base64"][o - 1]
+        opts["in_format"], opts["out_format"] = _ask_formats(op)
     src = _ask_choice("Where is the input?", ["type it now", "read a file"])
     if src == 2:
         path = _ask("File path")
@@ -3162,7 +3219,7 @@ def interactive():
     else:
         opts["input_text"] = _ask("Input")
     opts["explain"] = True
-    res = run_job(op, opts)
+    res = _run_interactive_job(op, opts)
     print_result(res)
     show_code = False
     if res.get("_steps"):
@@ -3225,6 +3282,11 @@ DESCRIPTION
     boxes joined by arrows, --explain-code prints the code behind each
     stage, and --html report.html writes the same thing as one page that
     opens in a browser.
+
+    The format questions follow the direction of the job, in the wizard and
+    on the command line alike: encrypt writes hex, decrypt reads hex, so
+    pressing Enter through a round trip gives back the text you started
+    with. A result that is not readable text is shown as hex with a note.
 
 COMMANDS
     encrypt       Encrypt INPUT
@@ -3434,9 +3496,12 @@ def build_parser():
         # No hard default: encrypt writes hex, so decrypt has to read hex.
         # main() fills this in per command (hex for decrypt, text otherwise).
         sp.add_argument("--in-format", choices=["text", "hex", "base64"],
-                        default=None)
+                        default=None,
+                        help="how INPUT is read [hex for decrypt, text else]")
         sp.add_argument("--out-format", choices=["text", "hex", "base64"],
-                        default=None)
+                        default=None,
+                        help="how the result is written [hex for encrypt, "
+                             "text for decrypt]")
         sp.add_argument("-f", "--file", default="")
         sp.add_argument("-o", "--output", default="")
         sp.add_argument("--html", default="")
@@ -3743,4 +3808,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     sys.exit(main())
-
