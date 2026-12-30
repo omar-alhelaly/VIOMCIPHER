@@ -67,7 +67,10 @@ The wizard asks:
 3. **The inputs that algorithm needs** - the shift for Caesar, the keyword
    and I/J rule for Playfair, the key matrix for Hill (checked for you),
    the key and mode for DES/3DES/AES, the key file and padding for RSA, or
-   the salt and pepper for a hash.
+   the salt and pepper for a hash. The two format questions default to what
+   the job needs: encrypt writes hex, decrypt reads hex, so pressing Enter
+   through a round trip gives the plaintext back. A result that is not
+   readable text is shown as hex with a note instead of failing.
 4. **After the result**, whether to show the step-by-step explanation, the
    code behind each step, the rainbow-table audit (for a hash) and an HTML
    report.
@@ -303,7 +306,7 @@ advice. No assets, no JavaScript, no network - open it with `file://`.
 | `--salt`, `--random-salt`, `--pepper`, `--hmac-key` | Hash salting, peppering and HMAC keys |
 | `--audit` | After hashing, attack the digest with a local rainbow table |
 | `--sig` | Signature to verify (signatures are PKCS#1 v1.5 over SHA-256) |
-| `--in-format` / `--out-format` | text, hex or base64 |
+| `--in-format` / `--out-format` | text, hex or base64 (default: encrypt writes hex, decrypt reads hex) |
 | `-f, --file` / `-o, --output` | Read input from / write result to a file |
 | `--explain` | After the result, show what the run did stage by stage |
 | `--explain-code` | With `--explain`, also print the code behind each stage |
