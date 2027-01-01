@@ -159,6 +159,7 @@ python3 viomcipher.py encrypt --algo caesar --shift 3 "HELLO"
 sudo rm /usr/local/bin/viomcipher      # تثبيت نظامي
 rm ~/.local/bin/viomcipher             # تثبيت لليوزر
 ```
+
 ---
 
 <a id="s03"></a>
@@ -613,6 +614,7 @@ viomcipher encrypt --algo aes --key 000102030405060708090a0b0c0d0e0f \
 ```
 
 > **خد بالك:** لو كتبت مفتاح text أو base64 لـ AES، الـ default هو 256-bit، يعني 32 byte. لو عايز مفتاح 16 byte من نص، لازم تحدد `--keybits 128`، وإلا الأداة هتملأ الـ 16 byte الباقيين أصفار.
+
 ---
 
 <a id="s06"></a>
@@ -857,6 +859,7 @@ viomcipher encrypt --algo hill --matrix "abc" "HI"
 - **حجم البلوك = حجم المصفوفة.** مصفوفة 2x2 بتشتغل على حرفين، و3x3 على تلاتة. النص بيتملى لو مش مضاعف.
 - **كل حاجة مش حرف بتتشال** زي Playfair بالظبط.
 - **Hill بيتكسر بـ known-plaintext attack.** لو معاك زوج نص أصلي ونص مشفر بطول كافٍ، بتقدر تحل المصفوفة وتطلع المفتاح. الحماية الحقيقية الوحيدة هنا إن المفتاح يبقى سر، وده مش كفاية.
+
 ---
 
 <a id="s07"></a>
@@ -1133,6 +1136,7 @@ viomcipher encrypt --algo aes --key 000102030405060708090a0b0c0d0e0f \
 ```
 
 - **الـ trace بيوضح key expansion وAddRoundKey 0 والـ round الأول خطوة خطوة والـ final round.** وزي ما قلت في [القسم 5](#s05)، الـ ECB بيسرّب patterns وCBC لأ.
+
 ---
 
 <a id="s08"></a>
@@ -1518,6 +1522,7 @@ viomcipher decrypt --algo rsa --key-file key.json --in-format base64 "AAAA"
 ```
 
 الرسالة دي بتطلع لما الـ ciphertext مش بنفس طول المفتاح، وده بيحصل كتير لما الـ base64 بيتقطع في النص أو لما تحط ciphertext من مفتاح تاني. الرقم في آخر الرسالة هو عدد البايتات اللي الأداة قدرت تقراها فعلًا.
+
 ---
 
 <a id="s09"></a>
@@ -1820,6 +1825,7 @@ one word from rockyou.txt, 14 million entries        under a second
 - **مش تشفير.** مفيش مفتاح ترجع بيه، ومفيش سر. أي حد عنده الـ hash بيقدر يهجم عليه offline براحته.
 - **مش بيحمي من pass-the-hash** في أنظمة بتقبل الـ hash نفسه كإثبات هوية زي NTLM.
 - **HMAC بيحمي بس لو المفتاح سر.** لو المفتاح في نفس الداتابيز، بقى زي الـ salt وخلاص.
+
 ---
 
 <a id="s10"></a>
