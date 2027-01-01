@@ -159,7 +159,7 @@ algorithm : CAESAR   operation : encrypt
                                    ▼
 ┌─ 2. Check the shift ─────────────────────────────────────────────────┐
 │ in  : shift = 3                                                      │
-│       the shift has to be a whole number from 1 to 25                │
+│       the shift has to be a whole number from 0 to 25                │
 │       shift = 3, so the run continues                                │
 │ out : valid                                                          │
 └──────────────────────────────────────────────────────────────────────┘
@@ -212,7 +212,7 @@ advice. No assets, no JavaScript, no network - open it with `file://`.
 | Option | Meaning |
 |---|---|
 | `--algo` | caesar, playfair, hill, des, 3des, aes, rsa (or a hash name for `hash`) |
-| `--shift` | Caesar shift, 1-25 |
+| `--shift` | Caesar shift, 0-25 |
 | `--keyword`, `--ij` | Playfair keyword and I/J merge rule |
 | `--matrix` | Hill key matrix, e.g. `"6,24,1;13,16,10;20,17,15"` |
 | `--key`, `--key-format`, `--keybits` | Symmetric key as hex (exact length), text or base64 |

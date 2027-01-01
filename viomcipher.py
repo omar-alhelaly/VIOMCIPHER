@@ -947,10 +947,10 @@ def printable_or_none(data):
 
 
 def caesar(text, shift, decrypt=False):
-    if not 1 <= shift <= 25:
-        raise ValueError("Caesar shift must be between 1 and 25")
+    if not 0 <= shift <= 25:
+        raise ValueError("Caesar shift must be between 0 and 25")
     _t("Check the shift",
-       ["the shift has to be a whole number from 1 to 25",
+       ["the shift has to be a whole number from 0 to 25",
         "shift = %d, so the run continues" % shift],
        vin="shift = %d" % shift, vout="valid", code=caesar)
     applied = -shift if decrypt else shift
@@ -3182,7 +3182,7 @@ def interactive():
             "rsa"][algo_idx - 1]
     opts = {"algo": algo}
     if algo == "caesar":
-        opts["shift"] = int(_ask("Shift (1-25)", "3"))
+        opts["shift"] = int(_ask("Shift (0-25)", "3"))
     elif algo == "playfair":
         opts["keyword"] = _ask("Keyword", "MONARCHY")
         ij = _ask("I/J rule: merge J into I [i] or I into J [j]", "i")
@@ -3327,7 +3327,7 @@ COMMANDS
 
 ALGORITHM OPTIONS
     --algo NAME        caesar | playfair | hill | des | 3des | aes | rsa
-    --shift N          Caesar shift 1-25
+    --shift N          Caesar shift 0-25
     --keyword WORD     Playfair keyword
     --ij i|j           Playfair merge rule: J->I (default) or I->J
     --matrix SPEC      Hill key matrix, e.g. "6,24,1;13,16,10;20,17,15"
@@ -3413,7 +3413,7 @@ EXAMPLES
 LIST_TEXT = """\
 algorithm  needs                                   status
 ---------  --------------------------------------  --------------------
-caesar     --shift 1-25                            educational, broken
+caesar     --shift 0-25                            educational, broken
 playfair   --keyword, optional --ij                educational, broken
 hill       --matrix (invertible mod 26)            educational, broken
 des        --key (8 bytes), --mode, IV for CBC     broken, educational
