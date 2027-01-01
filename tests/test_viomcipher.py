@@ -17,9 +17,13 @@ class TestCaesar(unittest.TestCase):
         self.assertEqual(ct, "Fyyfhp fy Ifbs!")
         self.assertEqual(sc.caesar(ct, 5, decrypt=True), msg)
 
-    def test_bad_shift(self):
-        with self.assertRaises(ValueError):
-            sc.caesar("abc", 0)
+    def test_shift_range(self):
+        # The contract is 0-25: 0 is a valid shift that leaves the text alone,
+        # and anything outside the range is rejected.
+        self.assertEqual(sc.caesar("abc", 0), "abc")
+        for bad in (-1, 26):
+            with self.assertRaises(ValueError):
+                sc.caesar("abc", bad)
 
 
 class TestPlayfair(unittest.TestCase):
