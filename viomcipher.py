@@ -3401,12 +3401,12 @@ EXAMPLES
         "meet me at midnight"
     viomcipher decrypt --algo rsa --key-file key.json --in-format base64 \\
         "<ciphertext>" --explain
-    viomcipher sign --key-file key.json --hash sha256 "release v1.2.0"
+    viomcipher sign --key-file key.json "release v1.2.0"
     viomcipher verify --key-file key.json --sig <signature> "release v1.2.0"
     viomcipher hash --algo sha256 --explain "hello"
     viomcipher hash --algo sha256 --salt demo --audit "hunter2"
     viomcipher hash --algo sha256 --audit --explain "hunter2"
-    viomcipher audit 5f4dcc3b5aa765d61d8327deb882cf99
+    viomcipher audit 5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
     viomcipher hash --algo sha256 --html report.html --explain-code "hello"
 """
 
